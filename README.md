@@ -1,6 +1,6 @@
 # SocialLens Python SDK
 
-Official Python client for the [SocialLens API](https://sociallens.dev/docs). It reads public profile, post and comment data from 9 social networks (Instagram, TikTok, YouTube, X, Facebook, LinkedIn, Threads, Pinterest and Reddit) and returns the API's JSON as plain dictionaries.
+Official Python client for the [SocialLens API](https://sociallens.dev/docs). It reads public profiles from 17 social networks, plus posts, comments, search, ad library, video transcripts, creator emails and audience demographics, and returns the API's JSON as plain dictionaries.
 
 - One request format for every network.
 - Public data only. No login to any social account.
@@ -30,6 +30,9 @@ print(post["likes"], post["views"], post["comments"])
 page = client.profile_posts("youtube", "mkbhd", limit=5)
 for item in page["posts"]:
     print(item["published_at"], item["likes"], item["views"])
+
+ads = client.ads_search("facebook", "nike")        # ad library: Facebook, LinkedIn, TikTok, Google
+print(ads["count"], "ads found")
 ```
 
 Get a free key at https://sociallens.dev/register.
@@ -39,20 +42,27 @@ Get a free key at https://sociallens.dev/register.
 | Method | Endpoint | Networks |
 | --- | --- | --- |
 | `ping()` | `GET /v1/ping` | Checks the key. Free |
-| `profile(platform, username)` | `GET /v1/profile` | All 9 |
-| `post(platform, url)` | `GET /v1/post` | All except LinkedIn |
-| `profile_posts(platform, username, limit=10)` | `GET /v1/profile-posts` | All 9 |
+| `profile(platform, username)` | `GET /v1/profile` | All 17 |
+| `post(platform, url)` | `GET /v1/post` | All except LinkedIn (8) |
+| `profile_posts(platform, username, limit=10)` | `GET /v1/profile-posts` | 9 core networks |
 | `post_comments(platform, url, limit=20)` | `GET /v1/post-comments` | TikTok, Instagram, YouTube, Facebook, Reddit |
 | `followers(username, cursor=None)` | `GET /v1/followers` | TikTok |
 | `following(username, cursor=None)` | `GET /v1/following` | TikTok |
+| `search(platform, query, type="users")` | `GET /v1/search` | TikTok, Instagram, Threads |
+| `post_transcript(platform, url)` | `GET /v1/post-transcript` | YouTube, TikTok, Instagram, X, Reddit, Facebook, Rumble |
+| `demographics(platform, username)` | `GET /v1/demographics` | TikTok |
+| `emails(platform, username)` | `GET /v1/emails` | Instagram, TikTok, YouTube, X, Facebook (2 credits) |
+| `ads_search(platform, query, country=None)` | `GET /v1/ads-search` | Facebook, LinkedIn, TikTok, Google |
 
-`platform` is one of `tiktok`, `instagram`, `youtube`, `facebook`, `x`, `reddit`, `linkedin`, `threads`, `pinterest`. The same list is exported as `sociallens.PLATFORMS`, and `sociallens.COVERAGE` maps each method to the networks it supports.
+`profile` accepts all 17 networks: `tiktok`, `instagram`, `youtube`, `facebook`, `x`, `reddit`, `linkedin`, `threads`, `pinterest`, `telegram`, `bluesky`, `truthsocial`, `cosmos`, `soundcloud`, `kwai`, `github`, `spotify`. The 8 newest support the profile endpoint only; the richer endpoints cover the 9 core networks (exported as `sociallens.CORE_PLATFORMS`). The full list is `sociallens.PLATFORMS`, and `sociallens.COVERAGE` maps each method to the networks it supports.
 
 Optional keyword arguments on the read methods:
 
 - `fresh=True` skips the short read cache.
 - `cache_max_age="1d"` (or `3d`, `7d`, `14d`, `30d`) lets the source answer from its own stored copy.
 - `type="person"` on `profile` reads a LinkedIn person when the username is a name. The default is a company. A full LinkedIn URL needs no `type`.
+- `type="users"` (default) or `type="videos"` on `search`. `cursor` pages `search` and `ads_search`.
+- `country="US"` on `ads_search` filters Facebook ads by market (a two letter code, Facebook only).
 
 `username` is the public handle, with or without the `@`. On Reddit it is the subreddit name. Facebook and LinkedIn also accept the full URL.
 
