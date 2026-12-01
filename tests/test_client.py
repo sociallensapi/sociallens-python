@@ -46,7 +46,7 @@ class FakeSession:
 
 PROFILE = {
     "exists": True, "username": "nasa", "platform": "instagram", "private": False,
-    "followers": 104237805, "followers_rounded": 104237805, "is_exact": True,
+    "followers": 104237805, "is_exact": True,
     "fetched_at": "2026-11-24T19:35:58Z", "credits": {"source": "paid", "charged": 1, "balance": 7999},
 }
 
