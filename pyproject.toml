@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sociallens"
 dynamic = ["version"]
-description = "Official Python client for the SocialLens API: public social media profile, post and comment data from 9 networks as JSON."
+description = "Official Python client for the SocialLens API: public social media data from 17 networks as JSON (profiles, posts, comments, search, ads, transcripts, emails, demographics)."
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
