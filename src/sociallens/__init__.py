@@ -1,6 +1,6 @@
 """Official Python client for the SocialLens API (https://sociallens.dev)."""
 from ._version import __version__
-from .client import CACHE_MAX_AGE, COVERAGE, DEFAULT_BASE_URL, PLATFORMS, SocialLens
+from .client import CACHE_MAX_AGE, COVERAGE, CORE_PLATFORMS, DEFAULT_BASE_URL, PLATFORMS, SocialLens
 from .errors import (
     AccountBusyError,
     APIConnectionError,
@@ -19,6 +19,7 @@ __all__ = [
     "__version__",
     "SocialLens",
     "PLATFORMS",
+    "CORE_PLATFORMS",
     "COVERAGE",
     "CACHE_MAX_AGE",
     "DEFAULT_BASE_URL",

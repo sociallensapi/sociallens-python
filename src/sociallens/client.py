@@ -12,18 +12,30 @@ from .errors import RETRYABLE_STATUSES, STATUS_TO_ERROR, APIConnectionError, API
 
 DEFAULT_BASE_URL = "https://api.sociallens.dev"
 
-#: Values accepted by the ``platform`` parameter.
-PLATFORMS = ("tiktok", "instagram", "youtube", "facebook", "x", "reddit", "linkedin", "threads", "pinterest")
+#: Values accepted by the ``platform`` parameter on /v1/profile. The 8 newest networks
+#: (telegram onward) support the profile endpoint only.
+PLATFORMS = (
+    "tiktok", "instagram", "youtube", "facebook", "x", "reddit", "linkedin", "threads", "pinterest",
+    "telegram", "bluesky", "truthsocial", "cosmos", "soundcloud", "kwai", "github", "spotify",
+)
+
+#: The 9 original networks, which also support the richer post, comment and list endpoints.
+CORE_PLATFORMS = ("tiktok", "instagram", "youtube", "facebook", "x", "reddit", "linkedin", "threads", "pinterest")
 
 #: Which platforms each method supports. For reference: the client does not block a call,
 #: the API answers 501 platform_not_available (never charged) when a platform is not offered.
 COVERAGE = {
     "profile": PLATFORMS,
     "post": ("tiktok", "instagram", "youtube", "facebook", "x", "reddit", "threads", "pinterest"),
-    "profile_posts": PLATFORMS,
+    "profile_posts": CORE_PLATFORMS,
     "post_comments": ("tiktok", "instagram", "youtube", "facebook", "reddit"),
     "followers": ("tiktok",),
     "following": ("tiktok",),
+    "search": ("tiktok", "instagram", "threads"),
+    "post_transcript": ("youtube", "tiktok", "instagram", "x", "reddit", "facebook", "rumble"),
+    "demographics": ("tiktok",),
+    "emails": ("instagram", "tiktok", "youtube", "x", "facebook"),
+    "ads_search": ("facebook", "linkedin", "tiktok", "google"),
 }
 
 #: Values accepted by ``cache_max_age``.
@@ -95,7 +107,7 @@ class SocialLens:
         fresh: bool = False,
         cache_max_age: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """GET /v1/profile. One public profile. All 9 platforms.
+        """GET /v1/profile. One public profile. All 17 platforms (the 8 newest are profile only).
 
         Args:
             platform: one of ``PLATFORMS``.
@@ -140,7 +152,7 @@ class SocialLens:
         fresh: bool = False,
         cache_max_age: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """GET /v1/profile-posts. One page of the recent posts of a profile. All 9 platforms.
+        """GET /v1/profile-posts. One page of the recent posts of a profile. The 9 core networks.
 
         ``limit`` goes from 1 to 50 (default 10) and only trims the page.
         """
@@ -208,6 +220,102 @@ class SocialLens:
             "username": username,
             "cursor": cursor,
             "cache_max_age": cache_max_age,
+        })
+
+    def search(
+        self,
+        platform: str,
+        query: str,
+        *,
+        type: str = "users",
+        cursor: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """GET /v1/search. Find profiles or content by keyword, one page per credit.
+
+        ``type="users"`` finds profiles (TikTok, Instagram, Threads); ``type="videos"``
+        finds content (TikTok). Pass ``cursor`` from the previous answer for the next page.
+        """
+        return self._request("search", {
+            "platform": platform,
+            "query": query,
+            "type": type,
+            "cursor": cursor,
+        })
+
+    def post_transcript(
+        self,
+        platform: str,
+        url: str,
+        *,
+        fresh: bool = False,
+        cache_max_age: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """GET /v1/post-transcript. A video's transcript as text and timed segments.
+
+        YouTube, TikTok, Instagram, X, Reddit, Facebook and Rumble. A video with no
+        captions comes back with ``exists`` true and ``text`` null, which is not an error.
+        """
+        return self._request("post-transcript", {
+            "platform": platform,
+            "url": url,
+            "fresh": 1 if fresh else None,
+            "cache_max_age": cache_max_age,
+        })
+
+    def demographics(
+        self,
+        platform: str,
+        username: str,
+        *,
+        fresh: bool = False,
+        cache_max_age: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """GET /v1/demographics. A profile's audience by country. TikTok only."""
+        return self._request("demographics", {
+            "platform": platform,
+            "username": username,
+            "fresh": 1 if fresh else None,
+            "cache_max_age": cache_max_age,
+        })
+
+    def emails(
+        self,
+        platform: str,
+        username: str,
+        *,
+        fresh: bool = False,
+        cache_max_age: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """GET /v1/emails. Public contact emails of a creator. Costs 2 credits.
+
+        Instagram, TikTok, YouTube, X and Facebook. Returns the emails with their
+        sources, plus the websites and linked profiles found.
+        """
+        return self._request("emails", {
+            "platform": platform,
+            "username": username,
+            "fresh": 1 if fresh else None,
+            "cache_max_age": cache_max_age,
+        })
+
+    def ads_search(
+        self,
+        platform: str,
+        query: str,
+        *,
+        country: Optional[str] = None,
+        cursor: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """GET /v1/ads-search. Public ads for a search term, one page per credit.
+
+        Facebook, LinkedIn and TikTok return individual ads; Google returns matching
+        advertisers. ``country`` (a two letter code, Facebook only) defaults to US.
+        """
+        return self._request("ads-search", {
+            "platform": platform,
+            "query": query,
+            "country": country,
+            "cursor": cursor,
         })
 
     # ------------------------------------------------------------------ transport
