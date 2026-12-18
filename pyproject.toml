@@ -25,6 +25,8 @@ dependencies = ["requests>=2.25"]
 [project.urls]
 Homepage = "https://sociallens.dev"
 Documentation = "https://sociallens.dev/docs"
+Source = "https://github.com/sociallensapi/sociallens-python"
+Issues = "https://github.com/sociallensapi/sociallens-python/issues"
 Pricing = "https://sociallens.dev/pricing"
 
 [tool.setuptools.dynamic]
