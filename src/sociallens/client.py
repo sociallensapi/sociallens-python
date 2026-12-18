@@ -26,6 +26,7 @@ CORE_PLATFORMS = ("tiktok", "instagram", "youtube", "facebook", "x", "reddit", "
 #: the API answers 501 platform_not_available (never charged) when a platform is not offered.
 COVERAGE = {
     "profile": PLATFORMS,
+    "profiles": ("tiktok", "instagram", "youtube", "x", "facebook", "threads", "pinterest"),
     "post": ("tiktok", "instagram", "youtube", "facebook", "x", "reddit", "threads", "pinterest"),
     "profile_posts": CORE_PLATFORMS,
     "post_comments": ("tiktok", "instagram", "youtube", "facebook", "reddit"),
@@ -126,6 +127,43 @@ class SocialLens:
             "fresh": 1 if fresh else None,
             "cache_max_age": cache_max_age,
         })
+
+    def profiles(
+        self,
+        platform: str,
+        usernames,
+        *,
+        fresh: bool = False,
+        cache_max_age: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """POST /v1/profiles. Read up to 25 public profiles in one call.
+
+        One platform per call: tiktok, instagram, youtube, x, facebook, threads, pinterest.
+
+        Args:
+            platform: the network every handle in ``usernames`` belongs to.
+            usernames: 1 to 25 handles, with or without ``@``. A list of strings, or a
+                single string separated by commas, spaces, semicolons or newlines.
+                Duplicates are removed and the list is capped at 25 by the API.
+            fresh: skip the short read cache.
+            cache_max_age: ``"1d"``, ``"3d"``, ``"7d"``, ``"14d"`` or ``"30d"``.
+
+        You are charged one credit per profile actually returned. Handles that do not
+        exist and source errors are never charged. If the balance runs out partway
+        through, the call stops and ``stopped_reason`` is set; the body is still HTTP 200,
+        so read ``stopped_reason`` rather than relying on an exception for no-credits here.
+
+        Returns the batch body: ``platform``, ``requested``, ``results`` (each item has a
+        ``status`` of ok, not_found or error; an ok item carries the full profile fields),
+        ``summary``, ``credits``, ``stopped_reason`` and ``fetched_at``.
+        """
+        handles = usernames if isinstance(usernames, str) else list(usernames)
+        body: Dict[str, Any] = {"platform": platform, "usernames": handles}
+        if fresh:
+            body["fresh"] = 1
+        if cache_max_age is not None:
+            body["cache_max_age"] = cache_max_age
+        return self._request("profiles", {}, method="POST", json_body=body)
 
     def post(
         self,
@@ -320,13 +358,23 @@ class SocialLens:
 
     # ------------------------------------------------------------------ transport
 
-    def _request(self, path: str, params: Dict[str, Any]) -> Dict[str, Any]:
+    def _request(
+        self,
+        path: str,
+        params: Dict[str, Any],
+        *,
+        method: str = "GET",
+        json_body: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
         query = {key: value for key, value in params.items() if value is not None}
         url = f"{self.base_url}/v1/{path}"
         attempt = 0
         while True:
             try:
-                response = self._session.get(url, params=query, headers=self._headers, timeout=self.timeout)
+                if method == "POST":
+                    response = self._session.post(url, json=json_body, headers=self._headers, timeout=self.timeout)
+                else:
+                    response = self._session.get(url, params=query, headers=self._headers, timeout=self.timeout)
             except requests.RequestException as exc:
                 raise APIConnectionError(f"Could not reach {url}: {exc}") from exc
 

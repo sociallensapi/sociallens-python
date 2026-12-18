@@ -24,6 +24,10 @@ client = SocialLens("YOUR_API_KEY")  # or set SOCIALLENS_API_KEY and call Social
 profile = client.profile("instagram", "nasa")
 print(profile["followers"], profile["is_exact"])
 
+batch = client.profiles("instagram", ["nasa", "natgeo"])  # up to 25 in one call
+for item in batch["results"]:
+    print(item["status"], item.get("username"), item.get("followers"))
+
 post = client.post("tiktok", "https://www.tiktok.com/@tiktok/video/7106594312292453675")
 print(post["likes"], post["views"], post["comments"])
 
@@ -43,6 +47,7 @@ Get a free key at https://sociallens.dev/register.
 | --- | --- | --- |
 | `ping()` | `GET /v1/ping` | Checks the key. Free |
 | `profile(platform, username)` | `GET /v1/profile` | All 17 |
+| `profiles(platform, usernames)` | `POST /v1/profiles` | Up to 25 per call: TikTok, Instagram, YouTube, X, Facebook, Threads, Pinterest |
 | `post(platform, url)` | `GET /v1/post` | All except LinkedIn (8) |
 | `profile_posts(platform, username, limit=10)` | `GET /v1/profile-posts` | 9 core networks |
 | `post_comments(platform, url, limit=20)` | `GET /v1/post-comments` | TikTok, Instagram, YouTube, Facebook, Reddit |
