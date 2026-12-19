@@ -53,7 +53,7 @@ Get a free key at https://sociallens.dev/register.
 | `post_comments(platform, url, limit=20)` | `GET /v1/post-comments` | TikTok, Instagram, YouTube, Facebook, Reddit |
 | `followers(username, cursor=None)` | `GET /v1/followers` | TikTok |
 | `following(username, cursor=None)` | `GET /v1/following` | TikTok |
-| `search(platform, query, type="users")` | `GET /v1/search` | TikTok, Instagram, Threads |
+| `search(platform, query, type="users")` | `GET /v1/search` | TikTok, Instagram, Threads (users); TikTok, YouTube, X, Reddit (videos) |
 | `post_transcript(platform, url)` | `GET /v1/post-transcript` | YouTube, TikTok, Instagram, X, Reddit, Facebook, Rumble |
 | `demographics(platform, username)` | `GET /v1/demographics` | TikTok |
 | `emails(platform, username)` | `GET /v1/emails` | Instagram, TikTok, YouTube, X, Facebook (2 credits) |

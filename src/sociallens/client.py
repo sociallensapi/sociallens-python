@@ -32,7 +32,7 @@ COVERAGE = {
     "post_comments": ("tiktok", "instagram", "youtube", "facebook", "reddit"),
     "followers": ("tiktok",),
     "following": ("tiktok",),
-    "search": ("tiktok", "instagram", "threads"),
+    "search": ("tiktok", "instagram", "threads", "youtube", "x", "reddit"),
     "post_transcript": ("youtube", "tiktok", "instagram", "x", "reddit", "facebook", "rumble"),
     "demographics": ("tiktok",),
     "emails": ("instagram", "tiktok", "youtube", "x", "facebook"),
@@ -271,7 +271,7 @@ class SocialLens:
         """GET /v1/search. Find profiles or content by keyword, one page per credit.
 
         ``type="users"`` finds profiles (TikTok, Instagram, Threads); ``type="videos"``
-        finds content (TikTok). Pass ``cursor`` from the previous answer for the next page.
+        finds content (TikTok, YouTube, X, Reddit). Pass ``cursor`` from the previous answer for the next page.
         """
         return self._request("search", {
             "platform": platform,
